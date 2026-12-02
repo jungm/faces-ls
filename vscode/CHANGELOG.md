@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Java projects are found on Windows when the drive letter of the requested path differs in case from the project
+  location, e.g. `c:\project` and `C:\project`.
+
 ## 1.3.1 (2026-11-17)
 
 - **Hover from extensions in Java files**: extensions of the language server can now answer hovers in Java code,

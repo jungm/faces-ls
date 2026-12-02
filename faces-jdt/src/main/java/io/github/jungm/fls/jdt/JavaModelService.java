@@ -2,10 +2,11 @@ package io.github.jungm.fls.jdt;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.lang.reflect.Modifier;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -192,7 +193,12 @@ final class JavaModelService implements JavaQueries {
 
     /** The project with the longest location that contains {@code path}. */
     private static IJavaProject findProject(String path) throws JavaModelException {
-        String normalized = new File(path).getAbsolutePath();
+        Path target;
+        try {
+            target = Path.of(path).toAbsolutePath().normalize();
+        } catch (InvalidPathException e) {
+            return null;
+        }
         IJavaProject best = null;
         int bestLength = -1;
         for (IJavaProject project : javaProjects()) {
@@ -200,11 +206,13 @@ final class JavaModelService implements JavaQueries {
             if (location == null) {
                 continue;
             }
-            String root = location.toOSString();
-            boolean contains = normalized.equals(root) || normalized.startsWith(root + File.separator);
-            if (contains && root.length() > bestLength) {
-                best = project;
-                bestLength = root.length();
+            Path root = location.toFile().toPath().toAbsolutePath().normalize();
+            if (target.startsWith(root)) {
+                int length = root.toString().length();
+                if (length > bestLength) {
+                    best = project;
+                    bestLength = length;
+                }
             }
         }
         return best;
