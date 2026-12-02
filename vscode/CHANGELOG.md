@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.2 (2026-12-02)
 
 - Java projects are found on Windows when the drive letter of the requested path differs in case from the project
   location, e.g. `c:\project` and `C:\project`.
